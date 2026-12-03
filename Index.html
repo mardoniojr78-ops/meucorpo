@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meu Corpo</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;background:#f5f5f5;color:#222}
+  header{background:#111;color:#fff;padding:14px;text-align:center;font-weight:600}
+  nav{display:flex;background:#fff;border-bottom:1px solid #ddd}
+  nav button{flex:1;padding:12px;border:0;background:none;font-size:14px}
+  nav button.ativo{border-bottom:3px solid #111;font-weight:600}
+  section{display:none;padding:16px;max-width:600px;margin:auto}
+  section.ativa{display:block}
+  label{display:block;margin-top:10px;font-size:13px;color:#555}
+  input,select,textarea{width:100%;padding:10px;margin-top:4px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:15px}
+  .btn{margin-top:16px;width:100%;padding:12px;background:#111;color:#fff;border:0;border-radius:8px;font-size:16px}
+  .card{background:#fff;border-radius:10px;padding:12px;margin-top:12px}
+  .seta-sobe{color:#c0392b}.seta-desce{color:#27ae60}
+  small{color:#777}
+</style>
+</head>
+<body>
+<header>Meu Corpo</header>
+<nav>
+  <button class="ativo" onclick="ir('anamnese',this)">Anamnese</button>
+  <button onclick="ir('registro',this)">Registro</button>
+  <button onclick="ir('painel',this)">Evolução</button>
+</nav>
+
+<section id="anamnese" class="ativa">
+  <label>Nome<input id="nome"></label>
+  <label>Idade<input id="idade" type="number"></label>
+  <label>Sexo<select id="sexo"><option>Masculino</option><option>Feminino</option></select></label>
+  <label>Altura (cm)<input id="altura" type="number"></label>
+  <label>Objetivo<select id="objetivo"><option>Perder gordura</option><option>Ganhar massa muscular</option><option>Recomposição corporal</option><option>Manter</option></select></label>
+  <label>Metas (ex.: 80 kg e 12% de gordura)<textarea id="metas"></textarea></label>
+  <label>Experiência com musculação<select id="exp"><option>Iniciante</option><option>Intermediário</option><option>Avançado</option></select></label>
+  <label>Dias por semana para treinar<input id="dias" type="number" min="1" max="7"></label>
+  <label>Lesões ou restrições<textarea id="lesoes"></textarea></label>
+  <label>Doenças diagnosticadas (diabetes, hipertensão, tireoide, renal, hepática, etc.)<textarea id="doencas"></textarea></label>
+  <label>Alergias (alimentares, medicamentos, suplementos)<textarea id="alergias"></textarea></label>
+  <label>Medicamentos e suplementos que já usa<textarea id="medicacoes"></textarea></label>
+  <label>Gestante ou amamentando?<select id="gestante"><option>Não</option><option>Sim</option></select></label>
+  <label>Restrições alimentares<textarea id="restricoes"></textarea></label>
+  <button class="btn" onclick="salvarPerfil()">Salvar anamnese</button>
+  <div id="tmb" class="card" style="display:none"></div>
+</section>
+
+<section id="registro">
+  <label>Data<input id="r_data" type="date"></label>
+  <label>Peso (kg)<input id="r_peso" type="number" step="0.1"></label>
+  <label>IMC<input id="r_imc" type="number" step="0.1"></label>
+  <label>Gordura corporal (%)<input id="r_gord" type="number" step="0.1"></label>
+  <label>Gordura visceral<input id="r_visc" type="number" step="0.1"></label>
+  <label>Idade metabólica<input id="r_idmet" type="number"></label>
+  <label>Massa magra (%)<input id="r_magra" type="number" step="0.1"></label>
+  <label>Massa muscular (%)<input id="r_musc" type="number" step="0.1"></label>
+  <label>Massa óssea (%)<input id="r_osso" type="number" step="0.1"></label>
+  <label>Água corporal total (%)<input id="r_agua" type="number" step="0.1"></label>
+  <label>Água intracelular (L)<input id="r_aic" type="number" step="0.1"></label>
+  <label>Água extracelular (L)<input id="r_aec" type="number" step="0.1"></label>
+  <label>Cintura (cm)<input id="r_cint" type="number" step="0.1"></label>
+  <label>Quadril (cm)<input id="r_quad" type="number" step="0.1"></label>
+  <label>Coxa (cm)<input id="r_coxa" type="number" step="0.1"></label>
+  <label>Braço (cm)<input id="r_braco" type="number" step="0.1"></label>
+  <button class="btn" onclick="salvarRegistro()">Salvar registro</button>
+</section>
+
+<section id="painel">
+  <div class="card"><label>Indicador<select id="sel" onchange="desenhar()"></select></label><canvas id="grafico"></canvas></div>
+  <div id="resumo"></div>
+</section>
+
+<script>
+const CAMPOS={peso:['Peso (kg)','Massa total do corpo. Sozinho não diz se perdeu gordura ou músculo.',true],imc:['IMC','Relação peso e altura. Não diferencia gordura de músculo.',true],gord:['Gordura corporal (%)','Percentual do peso que é gordura. Principal indicador para emagrecimento.',true],visc:['Gordura visceral','Gordura ao redor dos órgãos. Valores altos elevam risco cardiometabólico.',true],idmet:['Idade metabólica','Compara seu metabolismo com a média de outras idades. Menor é melhor.',true],magra:['Massa magra (%)','Tudo que não é gordura: músculo, óssos, água e órgãos.',false],musc:['Massa muscular (%)','Músculo esquelético. Subir indica ganho de força e metabolismo.',false],osso:['Massa óssea (%)','Estimativa do peso dos ossos. Muda muito pouco.',false],agua:['Água corporal total (%)','Hidratação geral do corpo.',false],aic:['Água intracelular (L)','Água dentro das células. Costuma subir com mais massa muscular.',false],aec:['Água extracelular (L)','Água fora das células. Excesso pode indicar retenção de líquido.',true],cint:['Cintura (cm)','Boa medida de gordura abdominal.',true],quad:['Quadril (cm)','Usado junto com a cintura na relação cintura-quadril.',true],coxa:['Coxa (cm)','Acompanha ganho de massa ou perda de gordura nas pernas.',false],braco:['Braço (cm)','Acompanha ganho de massa nos braços.',false]};
+// terceiro valor: true = menor é melhor
+const ler=k=>JSON.parse(localStorage.getItem(k)||'null');
+const gravar=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+function ir(id,btn){document.querySelectorAll('section').forEach(s=>s.classList.remove('ativa'));document.getElementById(id).classList.add('ativa');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('ativo'));btn.classList.add('ativo');if(id==='painel')desenhar();}
+function salvarPerfil(){
+  const p={};['nome','idade','sexo','altura','objetivo','metas','exp','dias','lesoes','doencas','alergias','medicacoes','gestante','restricoes'].forEach(i=>p[i]=document.getElementById(i).value);
+  gravar('perfil',p);mostrarTMB();alert('Anamnese salva.');
+}
+function mostrarTMB(){
+  const p=ler('perfil');const r=(ler('registros')||[]).slice(-1)[0];
+  if(!p||!r||!r.peso||!p.altura||!p.idade)return;
+  const tmb=10*r.peso+6.25*p.altura-5*p.idade+(p.sexo==='Masculino'?5:-161);
+  const el=document.getElementById('tmb');el.style.display='block';
+  el.innerHTML='<b>Taxa de metabolismo basal estimada:</b> '+Math.round(tmb)+' kcal/dia<br><small>Fórmula de Mifflin-St Jeor, com o peso do último registro.</small>';
+}
+function salvarRegistro(){
+  const reg={data:document.getElementById('r_data').value||new Date().toISOString().slice(0,10)};
+  Object.keys(CAMPOS).forEach(k=>{const v=document.getElementById('r_'+k).value;if(v!=='')reg[k]=parseFloat(v);});
+  const lista=ler('registros')||[];lista.push(reg);lista.sort((a,b)=>a.data.localeCompare(b.data));
+  gravar('registros',lista);mostrarTMB();alert('Registro salvo.');
+}
+let grafico;
+function desenhar(){
+  const sel=document.getElementById('sel');
+  if(!sel.options.length)Object.entries(CAMPOS).forEach(([k,v])=>sel.add(new Option(v[0],k)));
+  const k=sel.value,lista=(ler('registros')||[]).filter(r=>r[k]!==undefined);
+  if(grafico)grafico.destroy();
+  grafico=new Chart(document.getElementById('grafico'),{type:'line',data:{labels:lista.map(r=>r.data),datasets:[{label:CAMPOS[k][0],data:lista.map(r=>r[k]),borderColor:'#111',tension:.3}]}});
+  let html='<div class="card"><b>'+CAMPOS[k][0]+'</b><br><small>'+CAMPOS[k][1]+'</small>';
+  if(lista.length>=2){
+    const a=lista[lista.length-2][k],b=lista[lista.length-1][k],d=(b-a).toFixed(1),menorMelhor=CAMPOS[k][2];
+    const bom=d==0?null:(menorMelhor?d<0:d>0);
+    html+='<p class="'+(bom===null?'':bom?'seta-desce':'seta-sobe')+'">'+(d>0?'▲ ':d<0?'▼ ':'= ')+d+' desde o registro anterior '+(bom===null?'':bom?'(progresso)':'(regressão)')+'</p>';
+  }
+  document.getElementById('resumo').innerHTML=html+'</div>';
+}
+const p=ler('perfil');if(p)Object.keys(p).forEach(i=>{const e=document.getElementById(i);if(e)e.value=p[i];});
+mostrarTMB();
+</script>
+</body>
+</html>
