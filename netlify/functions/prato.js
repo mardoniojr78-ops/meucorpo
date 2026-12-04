@@ -1,4 +1,4 @@
-const MODELO = 'gemini-2.5-flash';
+const MODELO = 'gemini-3.8-flash';
 
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Método não permitido' };
