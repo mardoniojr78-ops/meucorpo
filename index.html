@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meu Corpo</title>
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meu Corpo">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23111'/%3E%3Ctext x='50' y='66' font-size='56' text-anchor='middle' fill='%2300c6a7' font-family='sans-serif' font-weight='700'%3EMC%3C/text%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;background:#f5f5f5;color:#222}
+  header{background:#111;color:#fff;padding:14px;text-align:center;font-weight:600}
+  nav{display:flex;background:#fff;border-bottom:1px solid #ddd;overflow-x:auto}
+  nav button{flex:1;min-width:84px;padding:12px 6px;border:0;background:none;font-size:13px;white-space:nowrap}
+  nav button.ativo{border-bottom:3px solid #111;font-weight:600}
+  section{display:none;padding:16px;max-width:600px;margin:auto}
+  section.ativa{display:block}
+  label{display:block;margin-top:10px;font-size:13px;color:#555}
+  input,select,textarea{width:100%;padding:10px;margin-top:4px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:15px}
+  .btn{margin-top:16px;width:100%;padding:12px;background:#111;color:#fff;border:0;border-radius:8px;font-size:16px}
+  .card{background:#fff;border-radius:10px;padding:12px;margin-top:12px}
+  .seta-sobe{color:#c0392b}.seta-desce{color:#27ae60}
+  small{color:#777}
+</style>
+</head>
+<body>
+<header>Meu Corpo</header>
+<nav>
+  <button class="ativo" onclick="ir('anamnese',this)">Anamnese</button>
+  <button onclick="ir('registro',this)">Registro</button>
+  <button onclick="ir('painel',this)">Evolução</button>
+  <button onclick="ir('protocolo',this)">Protocolo</button>
+  <button onclick="ir('refeicao',this)">Refeição</button>
+  <button onclick="ir('dados',this)">Dados</button>
+</nav>
+
+<section id="anamnese" class="ativa">
+  <label>Nome<input id="nome"></label>
+  <label>Idade<input id="idade" type="number"></label>
+  <label>Sexo<select id="sexo"><option>Masculino</option><option>Feminino</option></select></label>
+  <label>Altura (cm)<input id="altura" type="number"></label>
+  <label>Objetivo<select id="objetivo"><option>Perder gordura</option><option>Ganhar massa muscular</option><option>Recomposição corporal</option><option>Manter</option></select></label>
+  <label>Metas (ex.: 80 kg e 12% de gordura)<textarea id="metas"></textarea></label>
+  <label>Experiência com musculação<select id="exp"><option>Iniciante</option><option>Intermediário</option><option>Avançado</option></select></label>
+  <label>Dias por semana para treinar<input id="dias" type="number" min="1" max="7"></label>
+  <label>Lesões ou restrições<textarea id="lesoes"></textarea></label>
+  <label>Doenças diagnosticadas (diabetes, hipertensão, tireoide, renal, hepática, etc.)<textarea id="doencas"></textarea></label>
+  <label>Alergias (alimentares, medicamentos, suplementos)<textarea id="alergias"></textarea></label>
+  <label>Medicamentos e suplementos que já usa<textarea id="medicacoes"></textarea></label>
+  <label>Gestante ou amamentando?<select id="gestante"><option>Não</option><option>Sim</option></select></label>
+  <label>Restrições alimentares<textarea id="restricoes"></textarea></label>
+  <button class="btn" onclick="salvarPerfil()">Salvar anamnese</button>
+  <div id="tmb" class="card" style="display:none"></div>
+</section>
+
+<section id="registro">
+  <label>Data<input id="r_data" type="date"></label>
+  <label>Peso (kg)<input id="r_peso" type="number" step="0.1"></label>
+  <label>IMC<input id="r_imc" type="number" step="0.1"></label>
+  <label>Gordura corporal (%)<input id="r_gord" type="number" step="0.1"></label>
+  <label>Gordura visceral<input id="r_visc" type="number" step="0.1"></label>
+  <label>Idade metabólica<input id="r_idmet" type="number"></label>
+  <label>Massa magra (%)<input id="r_magra" type="number" step="0.1"></label>
+  <label>Massa muscular (%)<input id="r_musc" type="number" step="0.1"></label>
+  <label>Massa óssea (%)<input id="r_osso" type="number" step="0.1"></label>
+  <label>Água corporal total (%)<input id="r_agua" type="number" step="0.1"></label>
+  <label>Água intracelular (L)<input id="r_aic" type="number" step="0.1"></label>
+  <label>Água extracelular (L)<input id="r_aec" type="number" step="0.1"></label>
+  <label>Cintura (cm)<input id="r_cint" type="number" step="0.1"></label>
+  <label>Quadril (cm)<input id="r_quad" type="number" step="0.1"></label>
+  <label>Coxa (cm)<input id="r_coxa" type="number" step="0.1"></label>
+  <label>Braço (cm)<input id="r_braco" type="number" step="0.1"></label>
+  <button class="btn" onclick="salvarRegistro()">Salvar registro</button>
+</section>
+
+<section id="painel">
+  <div class="card"><label>Indicador<select id="sel" onchange="desenhar()"></select></label><canvas id="grafico"></canvas></div>
+  <div id="resumo"></div>
+</section>
+
+<section id="protocolo">
+  <button class="btn" onclick="gerarProtocolo()">Gerar ou atualizar meu protocolo</button>
+  <div id="saida"></div>
+</section>
+
+<section id="refeicao">
+  <label>Foto do prato<input id="foto" type="file" accept="image/*" capture="environment"></label>
+  <label>Observação (ex.: arroz 150 g, frito em óleo)<input id="obs"></label>
+  <button class="btn" onclick="analisarPrato()">Estimar calorias e macros</button>
+  <div id="resultadoPrato"></div>
+  <div class="card"><b>Total do dia</b><div id="totalDia"></div></div>
+</section>
+
+<section id="dados">
+  <div class="card"><b>Relatório em PDF</b><br><small>Gera um relatório visual da sua evolução. Na tela que abrir, escolha Salvar como PDF.</small>
+    <button class="btn" onclick="gerarRelatorio()">Gerar relatório de evolução</button></div>
+  <div class="card"><b>Backup</b><br><small>Salve um arquivo no celular para não perder nada se o navegador for limpo.</small>
+    <button class="btn" onclick="exportarBackup()">Baixar backup</button>
+    <label>Restaurar backup<input type="file" accept=".json" onchange="importarBackup(this)"></label></div>
+  <div class="card"><b>Colar dados</b><br><small>Cole aqui o texto de dados que a Claude te passou na conversa.</small>
+    <textarea id="colar" rows="6"></textarea>
+    <button class="btn" onclick="colarDados()">Importar dados colados</button></div>
+</section>
+
+<script>
+const CAMPOS={peso:['Peso (kg)','Massa total do corpo. Sozinho não diz se perdeu gordura ou músculo.',true],imc:['IMC','Relação peso e altura. Não diferencia gordura de músculo.',true],gord:['Gordura corporal (%)','Percentual do peso que é gordura. Principal indicador para emagrecimento.',true],visc:['Gordura visceral','Gordura ao redor dos órgãos. Valores altos elevam risco cardiometabólico.',true],idmet:['Idade metabólica','Compara seu metabolismo com a média de outras idades. Menor é melhor.',true],magra:['Massa magra (%)','Tudo que não é gordura: músculo, ossos, água e órgãos.',false],musc:['Massa muscular (%)','Músculo esquelético. Subir indica ganho de força e metabolismo.',false],osso:['Massa óssea (%)','Estimativa do peso dos ossos. Muda muito pouco.',false],agua:['Água corporal total (%)','Hidratação geral do corpo.',false],aic:['Água intracelular (L)','Água dentro das células. Costuma subir com mais massa muscular.',false],aec:['Água extracelular (L)','Água fora das células. Excesso pode indicar retenção de líquido.',true],cint:['Cintura (cm)','Boa medida de gordura abdominal.',true],quad:['Quadril (cm)','Usado junto com a cintura na relação cintura-quadril.',true],coxa:['Coxa (cm)','Acompanha ganho de massa ou perda de gordura nas pernas.',false],braco:['Braço (cm)','Acompanha ganho de massa nos braços.',false]};
+const ler=k=>JSON.parse(localStorage.getItem(k)||'null');
+const gravar=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+function ir(id,btn){document.querySelectorAll('section').forEach(s=>s.classList.remove('ativa'));document.getElementById(id).classList.add('ativa');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('ativo'));btn.classList.add('ativo');if(id==='painel')desenhar();}
+function salvarPerfil(){
+  const p={};['nome','idade','sexo','altura','objetivo','metas','exp','dias','lesoes','doencas','alergias','medicacoes','gestante','restricoes'].forEach(i=>p[i]=document.getElementById(i).value);
+  gravar('perfil',p);mostrarTMB();alert('Anamnese salva.');
+}
+function mostrarTMB(){
+  const p=ler('perfil');const r=(ler('registros')||[]).slice(-1)[0];
+  if(!p||!r||!r.peso||!p.altura||!p.idade)return;
+  const tmb=10*r.peso+6.25*p.altura-5*p.idade+(p.sexo==='Masculino'?5:-161);
+  const el=document.getElementById('tmb');el.style.display='block';
+  el.innerHTML='<b>Taxa de metabolismo basal estimada:</b> '+Math.round(tmb)+' kcal/dia<br><small>Fórmula de Mifflin-St Jeor, com o peso do último registro.</small>';
+}
+function salvarRegistro(){
+  const reg={data:document.getElementById('r_data').value||new Date().toISOString().slice(0,10)};
+  Object.keys(CAMPOS).forEach(k=>{const v=document.getElementById('r_'+k).value;if(v!=='')reg[k]=parseFloat(v);});
+  const lista=ler('registros')||[];lista.push(reg);lista.sort((a,b)=>a.data.localeCompare(b.data));
+  gravar('registros',lista);mostrarTMB();alert('Registro salvo.');
+}
+let grafico;
+function desenhar(){
+  const sel=document.getElementById('sel');
+  if(!sel.options.length)Object.entries(CAMPOS).forEach(([k,v])=>sel.add(new Option(v[0],k)));
+  const k=sel.value,lista=(ler('registros')||[]).filter(r=>r[k]!==undefined);
+  if(grafico)grafico.destroy();
+  grafico=new Chart(document.getElementById('grafico'),{type:'line',data:{labels:lista.map(r=>r.data),datasets:[{label:CAMPOS[k][0],data:lista.map(r=>r[k]),borderColor:'#111',tension:.3}]}});
+  let html='<div class="card"><b>'+CAMPOS[k][0]+'</b><br><small>'+CAMPOS[k][1]+'</small>';
+  if(lista.length>=2){
+    const a=lista[lista.length-2][k],b=lista[lista.length-1][k],d=(b-a).toFixed(1),menorMelhor=CAMPOS[k][2];
+    const bom=d==0?null:(menorMelhor?d<0:d>0);
+    html+='<p class="'+(bom===null?'':bom?'seta-desce':'seta-sobe')+'">'+(d>0?'▲ ':d<0?'▼ ':'= ')+d+' desde o registro anterior '+(bom===null?'':bom?'(progresso)':'(regressão)')+'</p>';
+  }
+  document.getElementById('resumo').innerHTML=html+'</div>';
+}
+
+async function gerarProtocolo(){
+  const saida=document.getElementById('saida');
+  const perfil=ler('perfil'),registros=ler('registros')||[];
+  if(!perfil||!registros.length){saida.innerHTML='<div class="card">Preencha a anamnese e ao menos um registro primeiro.</div>';return;}
+  saida.innerHTML='<div class="card">Gerando seu protocolo...</div>';
+  try{
+    const r=await fetch('/.netlify/functions/protocolo',{method:'POST',body:JSON.stringify({perfil,registros})});
+    const d=await r.json();
+    gravar('protocolo',d);mostrarProtocolo(d);
+  }catch(e){saida.innerHTML='<div class="card">Não foi possível gerar agora. Tente de novo.</div>';}
+}
+function bloco(t,v){
+  if(!v)return '';
+  const txt=typeof v==='string'?v:JSON.stringify(v,null,1).replace(/[{}\[\]"]/g,'');
+  return '<div class="card"><b>'+t+'</b><div style="white-space:pre-wrap;margin-top:6px">'+txt+'</div></div>';
+}
+function mostrarProtocolo(d){
+  document.getElementById('saida').innerHTML=
+    bloco('Resumo',d.resumo)+bloco('Treino de musculação',d.treino)+bloco('Cardio',d.cardio)+
+    bloco('Dieta',d.dieta)+bloco('Micronutrientes',d.micronutrientes)+bloco('Suplementos',d.suplementos)+bloco('Medicamentos: apenas informação (não é receita nem indicação)',d.medicamentos)+
+    bloco('Ajustes sugeridos',d.ajustes)+bloco('Por que essas escolhas',d.justificativas)+
+    '<small>Conteúdo informativo. Consulte médico e nutricionista antes de mudanças importantes.</small>';
+}
+
+function reduzirImagem(arquivo){
+  return new Promise(res=>{
+    const img=new Image(),fr=new FileReader();
+    fr.onload=e=>{img.src=e.target.result;};
+    img.onload=()=>{
+      const m=1024,esc=Math.min(1,m/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');c.width=img.width*esc;c.height=img.height*esc;
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      res(c.toDataURL('image/jpeg',0.8).split(',')[1]);
+    };
+    fr.readAsDataURL(arquivo);
+  });
+}
+async function analisarPrato(){
+  const arq=document.getElementById('foto').files[0],out=document.getElementById('resultadoPrato');
+  if(!arq){out.innerHTML='<div class="card">Escolha ou tire uma foto primeiro.</div>';return;}
+  out.innerHTML='<div class="card">Analisando o prato...</div>';
+  try{
+    const imagem=await reduzirImagem(arq);
+    const r=await fetch('/.netlify/functions/prato',{method:'POST',body:JSON.stringify({imagem,tipo:'image/jpeg',observacao:document.getElementById('obs').value})});
+    const d=await r.json();
+    const t=d.total||{};
+    let h='<div class="card"><b>Estimativa da refeição</b><br>'+Math.round(t.kcal||0)+' kcal<br>Proteína: '+Math.round(t.proteina_g||0)+' g · Carboidrato: '+Math.round(t.carboidrato_g||0)+' g · Gordura: '+Math.round(t.gordura_g||0)+' g<br><small>Confiança: '+(d.confianca||'-')+'</small></div>';
+    (d.alimentos||[]).forEach(a=>{h+='<div class="card">'+a.nome+' ('+a.gramas+' g)<br><small>'+Math.round(a.kcal)+' kcal · P '+Math.round(a.proteina_g)+' · C '+Math.round(a.carboidrato_g)+' · G '+Math.round(a.gordura_g)+'</small></div>';});
+    if(d.observacoes)h+='<div class="card"><small>'+d.observacoes+'</small></div>';
+    h+='<button class="btn" onclick="guardarRefeicao()">Somar ao total do dia</button>';
+    out.innerHTML=h;window.ultimaRefeicao=t;
+  }catch(e){out.innerHTML='<div class="card">Não foi possível analisar agora. Tente de novo.</div>';}
+}
+function guardarRefeicao(){
+  const hoje=new Date().toISOString().slice(0,10),dia=ler('refeicoes')||{};
+  dia[hoje]=dia[hoje]||[];dia[hoje].push(window.ultimaRefeicao);gravar('refeicoes',dia);mostrarTotalDia();
+}
+function mostrarTotalDia(){
+  const hoje=new Date().toISOString().slice(0,10),lista=(ler('refeicoes')||{})[hoje]||[];
+  const s=k=>Math.round(lista.reduce((a,x)=>a+(x[k]||0),0));
+  document.getElementById('totalDia').innerHTML=s('kcal')+' kcal · P '+s('proteina_g')+' g · C '+s('carboidrato_g')+' g · G '+s('gordura_g')+' g';
+}
+
+function exportarBackup(){
+  const tudo={perfil:ler('perfil'),registros:ler('registros'),protocolo:ler('protocolo'),refeicoes:ler('refeicoes')};
+  const blob=new Blob([JSON.stringify(tudo)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='meu-corpo-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+}
+function aplicarDados(obj){
+  if(obj.perfil)gravar('perfil',obj.perfil);
+  if(obj.registros){const atual=ler('registros')||[];obj.registros.forEach(n=>{const i=atual.findIndex(x=>x.data===n.data);if(i>=0)atual[i]={...atual[i],...n};else atual.push(n);});atual.sort((a,b)=>a.data.localeCompare(b.data));gravar('registros',atual);}
+  if(obj.protocolo)gravar('protocolo',obj.protocolo);
+  if(obj.refeicoes)gravar('refeicoes',obj.refeicoes);
+  alert('Dados importados. A página será recarregada.');location.reload();
+}
+function importarBackup(input){
+  const fr=new FileReader();
+  fr.onload=e=>{try{aplicarDados(JSON.parse(e.target.result));}catch(x){alert('Arquivo inválido.');}};
+  fr.readAsText(input.files[0]);
+}
+function colarDados(){
+  try{aplicarDados(JSON.parse(document.getElementById('colar').value));}
+  catch(x){alert('Texto inválido. Peça à Claude para gerar de novo no formato correto.');}
+}
+
+function gerarRelatorio(){
+  const p=ler('perfil')||{},lista=ler('registros')||[];
+  if(lista.length<1){alert('Faça ao menos um registro primeiro.');return;}
+  const prim=lista[0],ult=lista[lista.length-1];
+  const cartoes=[];
+  Object.entries(CAMPOS).forEach(([k,v])=>{
+    const serie=lista.filter(r=>r[k]!==undefined);if(!serie.length)return;
+    const a=serie[0][k],b=serie[serie.length-1][k],d=+(b-a).toFixed(1);
+    const bom=d===0?null:(v[2]?d<0:d>0);
+    cartoes.push({k,nome:v[0],a,b,d,bom,serie});
+  });
+  const melhoras=cartoes.filter(c=>c.bom===true).length;
+  const frases=['Cada registro é uma prova de que você está no jogo.','Consistência vence intensidade. Continue!','O progresso é a soma dos dias em que você apareceu.','Seu eu do futuro agradece o que você faz hoje.'];
+  const frase=frases[melhoras%frases.length];
+  function spark(serie,k,cor){
+    if(serie.length<2)return '';
+    const vals=serie.map(r=>r[k]),mn=Math.min(...vals),mx=Math.max(...vals),w=260,h=60;
+    const pts=vals.map((x,i)=>(i/(vals.length-1)*w).toFixed(1)+','+(h-(mx===mn?h/2:(x-mn)/(mx-mn)*(h-8))-4).toFixed(1)).join(' ');
+    return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" height="60"><polyline fill="none" stroke="'+cor+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="'+pts+'"/></svg>';
+  }
+  let html='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatório de evolução</title><style>'+
+  '@page{margin:14mm}*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;color:#1b1f2a;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+  '.capa{background:linear-gradient(135deg,#1e3c72,#2a5298 55%,#00c6a7);color:#fff;padding:36px 28px;border-radius:18px}'+
+  '.capa h1{margin:0 0 6px;font-size:30px}.capa p{margin:2px 0;opacity:.9}'+
+  '.destaque{display:flex;gap:12px;margin:18px 0}.destaque div{flex:1;background:#f2f6ff;border-radius:14px;padding:14px;text-align:center}'+
+  '.destaque b{display:block;font-size:26px;color:#2a5298}'+
+  '.motiva{background:#fff7e0;border-left:6px solid #ffb400;border-radius:10px;padding:14px;font-size:17px;margin:14px 0}'+
+  '.grade{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cartao{border:1px solid #e3e8f2;border-radius:14px;padding:12px;break-inside:avoid}'+
+  '.cartao h3{margin:0;font-size:14px;color:#445}.num{font-size:22px;font-weight:700}.sobe{color:#c0392b}.desce{color:#12945a}.neutro{color:#667}'+
+  'small{color:#778}.rodape{margin-top:18px;font-size:11px;color:#889;text-align:center}'+
+  '</style></head><body>'+
+  '<div class="capa"><h1>Relatório de evolução</h1><p>'+(p.nome||'')+'</p><p>Objetivo: '+(p.objetivo||'-')+'</p><p>'+prim.data+' até '+ult.data+' · '+lista.length+' registros</p></div>'+
+  '<div class="destaque"><div><b>'+lista.length+'</b>registros</div><div><b>'+melhoras+'</b>indicadores melhorando</div><div><b>'+cartoes.length+'</b>indicadores acompanhados</div></div>'+
+  '<div class="motiva">'+frase+'</div><div class="grade">';
+  cartoes.forEach(c=>{
+    const cor=c.bom===null?'#667':c.bom?'#12945a':'#c0392b';
+    const cls=c.bom===null?'neutro':c.bom?'desce':'sobe';
+    html+='<div class="cartao"><h3>'+c.nome+'</h3><div class="num">'+c.b+' <small>(início '+c.a+')</small></div>'+spark(c.serie,c.k,cor)+'<div class="'+cls+'">'+(c.d>0?'▲ +':c.d<0?'▼ ':'= ')+c.d+(c.bom===null?'':c.bom?' progresso':' atenção')+'</div></div>';
+  });
+  html+='</div><div class="rodape">Relatório informativo gerado pelo app Meu Corpo. Não substitui avaliação de médico ou nutricionista.</div>'+
+  '<script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>';
+  const w=window.open('','_blank');
+  if(!w){alert('Permita pop-ups para gerar o relatório.');return;}
+  w.document.write(html);w.document.close();
+}
+
+const perfilSalvo=ler('perfil');if(perfilSalvo)Object.keys(perfilSalvo).forEach(i=>{const e=document.getElementById(i);if(e)e.value=perfilSalvo[i];});
+const protocoloSalvo=ler('protocolo');if(protocoloSalvo)mostrarProtocolo(protocoloSalvo);
+mostrarTMB();mostrarTotalDia();
+</script>
+</body>
+</html>
