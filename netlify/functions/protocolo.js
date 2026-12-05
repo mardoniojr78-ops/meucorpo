@@ -13,7 +13,7 @@ exports.handler = async (event) => {
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: instrucao }] },
       contents: [{ role: 'user', parts: [{ text: JSON.stringify({ perfil, registros: registros.slice(-8) }) }] }],
-      generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 4000 }
+      generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 8000, thinkingConfig:{thinkingBudget: 0} }
     })
   });
   const dados = await resp.json();
