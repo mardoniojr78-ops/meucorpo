@@ -18,6 +18,6 @@ exports.handler = async (event) => {
   });
   const dados = await resp.json();
   const partes = dados.candidates && dados.candidates[0] && dados.candidates[0].content && dados.candidates[0].content.parts;
-  const texto = (partes && partes[0] && partes[0].text) || JSON.stringify({ resumo: 'Não foi possível gerar agora.', justificativas: JSON.stringify(dados.error || dados) });
+  const texto = (partes && partes.map(p => p.text || '').join('')) || JSON.stringify({ resumo: 'Erro do Gemini: ' + JSON.stringify(dados.error || dados.promptFeedback || (dados.candidates && dados.candidates[0] && dados.candidates[0].finishReason) || dados).slice(0, 600) });
   return { statusCode: 200, headers: { 'content-type': 'application/json' }, body: texto.replace(/```json|```/g, '').trim() };
 };
